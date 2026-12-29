@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Remote Sound Trigger</title>
+  <style>
+    body { font-family: sans-serif; text-align: center; margin-top: 50px; }
+    button { font-size: 22px; padding: 20px 30px; margin: 10px; cursor: pointer; }
+    .volume-box { margin-top: 25px; font-size: 18px; }
+    input[type="range"] { width: 200px; vertical-align: middle; }
+  </style>
+</head>
+<body>
+  <button id="sendBtn">Click on Computer to Play Sound</button>
+  <br>
+  <button id="enableBtn">Tap First to Enable Audio</button>
+
+  <div class="volume-box">
+    <label for="volumeSlider">Volume: </label>
+    <input type="range" id="volumeSlider" min="0" max="1" step="0.05" value="1">
+    <span id="volumeText">100%</span>
+  </div>
+
+  <audio id="audio" src="sound.mp3"></audio>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script>
+    const socket = io();
+    const audio = document.getElementById('audio');
+    const volumeSlider = document.getElementById('volumeSlider');
+    const volumeText = document.getElementById('volumeText');
+
+    volumeSlider.oninput = () => {
+      audio.volume = volumeSlider.value;
+      volumeText.innerText = Math.round(volumeSlider.value * 100) + '%';
+    };
+
+    document.getElementById('sendBtn').onclick = () => {
+      socket.emit('trigger_sound');
+    };
+
+    document.getElementById('enableBtn').onclick = () => {
+      audio.play().then(() => {
+        audio.pause();
+        audio.currentTime = 0;
+        document.getElementById('enableBtn').innerText = "Audio Ready!";
+      });
+    };
+
+    socket.on('play_sound', () => {
+      audio.currentTime = 0;
+      audio.play();
+    });
+  </script>
+</body>
+</html>
